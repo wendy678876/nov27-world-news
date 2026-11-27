@@ -21,6 +21,13 @@ try {
   throw new Error(`entry.png is missing next to main.ts (looked at ${imageFile})`);
 }
 
+// A PNG always starts with these eight magic bytes; refuse anything else
+// rather than handing the grader a corrupt file.
+const PNG_MAGIC = Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]);
+if (image.length < 8 || !image.subarray(0, 8).equals(PNG_MAGIC)) {
+  throw new Error(`entry.png is not a PNG file: ${imageFile}`);
+}
+
 const outDir = resolve(process.env.MAKEFUN_OUTPUT_DIR ?? '/output');
 mkdirSync(outDir, { recursive: true });
 
